@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Final responsive adjustments and accessibility affordances
+   ========================================================================== */
+
+/* Touch targets */
+@media (pointer: coarse) {
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 34px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .tab { padding-top: 12px; padding-bottom: 13px; }
+  .nav-item { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* High-contrast / forced colours */
+@media (forced-colors: active) {
+  .btn, .card, .badge, .input, .select, .textarea, .nav-item, .table-wrap {
+    border: 1px solid ButtonText;
+  }
+  .status-dot, .priority::before, .chart-bar { forced-color-adjust: none; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .toast, .modal, .product-frame { animation: none !important; transition: none !important; }
+  .floating-card { animation: none; }
+}
+
+/* Wide screens */
+@media (min-width: 1600px) {
+  .page { padding-left: var(--sp-8); padding-right: var(--sp-8); }
+}
+
+/* Short viewports */
+@media (max-height: 640px) {
+  .auth-aside h1 { font-size: 1.8rem; margin-top: var(--sp-5); }
+  .auth-feature-list { margin-top: var(--sp-4); }
+}
+
+/* Focus ring for custom interactive rows */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Prevent layout shift from scrollbars in overlays */
+body.modal-open { overflow: hidden; }

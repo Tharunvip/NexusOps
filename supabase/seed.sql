@@ -1,0 +1,22 @@
+-- ============================================================================
+-- NexusOps seed file
+-- ============================================================================
+-- Intentionally contains no tenant, user or ticket data.
+--
+--  * Reference data (plans, permissions, role templates) is part of the
+--    migrations in 0003_reference_data.sql and must exist in every environment.
+--  * Real accounts are created through the public registration page or the
+--    invite flow. Inserting rows into auth.users from SQL bypasses GoTrue and
+--    produces accounts that cannot reliably sign in.
+--  * The deterministic demo dataset lives in js/data/demo-seed.js and only
+--    exists inside the browser demo backend. Use `npm run seed:demo` to verify
+--    it; it is never loaded into PostgreSQL.
+--
+-- To create your first platform administrator in a real project:
+--   1. Register normally at /register.html (this creates the organisation and
+--      its organisation-admin membership).
+--   2. Run: node scripts/grant-platform-admin.mjs --email you@example.com
+--      with SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment.
+--
+-- Local development tip: `supabase db reset` applies this file. Visit
+-- http://localhost:4173/register.html to create the first workspace.

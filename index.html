@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NexusOps is a multi-tenant enterprise operations and incident intelligence platform: ticketing, SLA management, approvals, assets, knowledge and analytics.">
+  <title>NexusOps — Enterprise Operations & Incident Intelligence</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="public-header">
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6l14 12V6"/></svg></span>
+      <span><span class="brand-name">Nexus<span>Ops</span></span><span class="brand-sub" style="color:var(--text-tertiary)">Operations intelligence</span></span>
+    </a>
+    <nav class="public-nav" aria-label="Marketing">
+      <a href="#platform">Platform</a>
+      <a href="#modules">Modules</a>
+      <a href="#roles">Roles</a>
+      <a href="#security">Security</a>
+    </nav>
+    <div style="display:flex;gap:8px;margin-left:16px">
+      <a class="btn btn-ghost" href="login.html">Sign in</a>
+      <a class="btn btn-primary" href="register.html">Start free trial</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-badge"><span class="status-dot"></span>Enterprise ITSM, built for multi-tenant operations</span>
+          <h1>Turn operational chaos into <em>calm, accountable service</em>.</h1>
+          <p class="hero-lead">NexusOps unifies incidents, service requests, approvals, SLAs, assets and knowledge in one governed workspace — with role-aware queues, audited support access and analytics leaders can trust.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="register.html">Create your workspace</a>
+            <a class="btn btn-lg" href="login.html">Explore the demo</a>
+          </div>
+          <p class="hero-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>No credit card. Demo accounts included. Data stays in your browser in demo mode.</p>
+          <div class="hero-proof">
+            <div class="hero-proof-item"><strong>7</strong><span>purpose-built roles</span></div>
+            <div class="hero-proof-item"><strong>15</strong><span>operations modules</span></div>
+            <div class="hero-proof-item"><strong>RLS</strong><span>tenant isolation by default</span></div>
+            <div class="hero-proof-item"><strong>UTC</strong><span>timezone-aware SLA clocks</span></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="product-frame">
+            <div class="product-frame-bar"><i></i><i></i><i></i><span>app.nexusops.io/dashboard</span></div>
+            <div class="product-mock">
+              <div class="product-mock-side">
+                <div class="product-mock-logo"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#2563eb;color:#fff;font-weight:700;font-size:10px">N</span> NexusOps</div>
+                <div class="product-mock-nav active"></div><div class="product-mock-nav"></div><div class="product-mock-nav"></div><div class="product-mock-nav"></div><div class="product-mock-nav"></div>
+              </div>
+              <div class="product-mock-main">
+                <div class="product-mock-heading">Operations overview</div>
+                <div class="product-mock-stats">
+                  <div class="product-mock-stat"><span>Open tickets</span><strong>38</strong><small>6 unassigned</small></div>
+                  <div class="product-mock-stat"><span>SLA at risk</span><strong style="color:#d97706">4</strong><small>1 breached</small></div>
+                  <div class="product-mock-stat"><span>Resolved</span><strong style="color:#059669">96%</strong><small>this month</small></div>
+                </div>
+                <div class="product-mock-chart"><span style="height:38%"></span><span style="height:65%"></span><span style="height:52%"></span><span style="height:78%"></span><span style="height:60%"></span><span style="height:90%"></span><span style="height:72%"></span><span style="height:84%"></span></div>
+                <div class="product-mock-rows">
+                  <div class="product-mock-row"><b>NX-2026-001081</b><span>Finance network outage</span><em style="color:#d97706">At risk</em></div>
+                  <div class="product-mock-row"><b>NX-2026-001042</b><span>Laptop battery replacement</span><em style="color:#2563eb">In progress</em></div>
+                  <div class="product-mock-row"><b>NX-2026-001044</b><span>IntelliJ licence request</span><em style="color:#7c3aed">Approval</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-card fc-one"><div class="fc-icon" style="background:var(--success-50);color:var(--success-600)">✓</div><div><strong>SLA met</strong><span>Response in 6 min</span></div></div>
+          <div class="floating-card fc-two"><div class="fc-icon" style="background:var(--warning-50);color:var(--warning-600)">!</div><div><strong>Approval needed</strong><span>Department manager</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="platform">
+      <div class="landing-inner">
+        <p class="landing-eyebrow">One operating system for service</p>
+        <h2 class="landing-title">Built for the way enterprise support actually works</h2>
+        <p class="landing-lead">Not another form builder. NexusOps models queues, approvals, business calendars, escalation and tenant governance as first-class concerns.</p>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z"/></svg></div><h3>Unified ticket lifecycle</h3><p>Incidents and service requests share a guarded state machine, optimistic locking and a complete audit trail.</p></article>
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Timezone-aware SLAs</h3><p>Business calendars, holidays and pause windows feed response and resolution targets — calculated in UTC, displayed in local time.</p></article>
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Multi-step approvals</h3><p>Department and IT approval chains, conditional rules, clear rejection reasons and fulfilment hand-off.</p></article>
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div><h3>Governed tenant access</h3><p>Platform staff cannot browse tenant data by default. Time-limited, reason-bound, read-only support grants are audited end to end.</p></article>
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></div><h3>Operational analytics</h3><p>Volume, resolution time, SLA compliance and team workload — scoped to exactly what each role may see.</p></article>
+          <article class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></div><h3>Knowledge that deflects</h3><p>Curated, role-visible articles with helpfulness feedback and article-to-ticket context.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="modules" style="background:var(--surface-muted);border-block:1px solid var(--border)">
+      <div class="landing-inner">
+        <p class="landing-eyebrow">Fifteen connected modules</p>
+        <h2 class="landing-title">Everything a service organisation needs, nothing it doesn't</h2>
+        <div class="role-strip">
+          <span class="role-pill">Dashboards</span><span class="role-pill">Tickets</span><span class="role-pill">Approvals</span><span class="role-pill">SLA</span><span class="role-pill">Escalations</span><span class="role-pill">Assets</span><span class="role-pill">Knowledge</span><span class="role-pill">Notifications</span><span class="role-pill">Analytics</span><span class="role-pill">Audit</span><span class="role-pill">Users</span><span class="role-pill">Departments & teams</span><span class="role-pill">Categories</span><span class="role-pill">Subscriptions</span><span class="role-pill">Platform admin</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="roles">
+      <div class="landing-inner">
+        <p class="landing-eyebrow">Seven roles, one source of truth</p>
+        <h2 class="landing-title">Each person sees exactly their work</h2>
+        <div class="grid grid-3" style="margin-top:28px">
+          <article class="card"><div class="card-body"><span class="badge badge-violet">Platform</span><h3 style="margin-top:12px">Super Admin</h3><p class="text-sm text-secondary" style="margin-top:6px">Approves tenants, manages plans and requests audited support access. No silent tenant browsing.</p></div></article>
+          <article class="card"><div class="card-body"><span class="badge badge-brand">Tenant</span><h3 style="margin-top:12px">Organisation Admin</h3><p class="text-sm text-secondary" style="margin-top:6px">Owns members, departments, teams, categories, SLA policy, workflow and audit.</p></div></article>
+          <article class="card"><div class="card-body"><span class="badge badge-info">Operations</span><h3 style="margin-top:12px">IT Manager</h3><p class="text-sm text-secondary" style="margin-top:6px">Org-wide queue, assignment, escalation, approvals and service performance.</p></div></article>
+          <article class="card"><div class="card-body"><span class="badge badge-warning">Business</span><h3 style="margin-top:12px">Department Manager</h3><p class="text-sm text-secondary" style="margin-top:6px">Department requests, approval decisions and impact visibility.</p></div></article>
+          <article class="card"><div class="card-body"><span class="badge badge-violet">Support</span><h3 style="margin-top:12px">Team Leader</h3><p class="text-sm text-secondary" style="margin-top:6px">Team capacity, assignment, SLA risk and internal collaboration.</p></div></article>
+          <article class="card"><div class="card-body"><span class="badge badge-success">Support</span><h3 style="margin-top:12px">Support Agent</h3><p class="text-sm text-secondary" style="margin-top:6px">A focused queue, ticket workspace, internal notes and knowledge.</p></div></article>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span class="badge badge-neutral">Everyone</span><strong>Employees</strong><span class="text-sm text-secondary">Raise requests, follow progress, reply to support and reopen within policy. Internal notes stay internal.</span></div></div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="security" style="background:var(--navy-950);color:var(--text-inverse)">
+      <div class="landing-inner">
+        <p class="landing-eyebrow" style="color:var(--brand-400)">Security is the architecture</p>
+        <h2 class="landing-title" style="color:#fff">Tenant boundaries enforced in PostgreSQL, not in the browser</h2>
+        <p class="landing-lead" style="color:var(--text-inverse-muted)">Row-level security, scoped RPCs, private storage buckets and signed URLs after authorisation. The frontend never supplies an organisation, user or role that the server trusts.</p>
+        <div class="grid grid-3" style="margin-top:28px">
+          <div class="card" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)"><div class="card-body"><h3 style="color:#fff">RLS everywhere</h3><p class="text-sm" style="color:var(--text-inverse-muted);margin-top:6px">Every tenant table is protected by policies derived from membership and role, never client claims.</p></div></div>
+          <div class="card" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)"><div class="card-body"><h3 style="color:#fff">Audited support sessions</h3><p class="text-sm" style="color:var(--text-inverse-muted);margin-top:6px">Time-boxed grants, explicit reason, read-only scope and a permanent audit record.</p></div></div>
+          <div class="card" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)"><div class="card-body"><h3 style="color:#fff">Private evidence</h3><p class="text-sm" style="color:var(--text-inverse-muted);margin-top:6px">Attachments live in private buckets. Access is granted through short-lived signed URLs after an RLS check.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <div class="landing-inner">
+        <div class="cta-band">
+          <div><p class="landing-eyebrow" style="color:var(--brand-100)">Ready in minutes</p><h2 class="landing-title" style="color:#fff;margin-top:4px">Run your first incident queue today</h2><p style="color:#bfdbfe;margin-top:8px">Start the guided demo, or register a workspace and approve it as platform admin.</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-lg" style="background:#fff;color:var(--navy-900)" href="register.html">Create workspace</a><a class="btn btn-lg btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.3)" href="login.html">Sign in</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <div class="public-footer-inner">
+      <div style="display:flex;align-items:center;gap:10px"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 18V6l14 12V6"/></svg></span><div><strong>NexusOps</strong><div class="text-xs text-subtle">Enterprise Operations & Incident Intelligence</div></div></div>
+      <p class="text-xs text-subtle">HTML5 · CSS3 · Vanilla ES modules · Supabase · PostgreSQL RLS</p>
+    </div>
+  </footer>
+</body>
+</html>

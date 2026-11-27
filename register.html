@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create workspace · NexusOps</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div class="auth-aside-content">
+        <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:48px">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6l14 12V6"/></svg></span>
+          <span><span class="brand-name">Nexus<span>Ops</span></span><span class="brand-sub">Operations intelligence</span></span>
+        </a>
+        <p class="page-eyebrow" style="color:var(--brand-400)">Start your workspace</p>
+        <h1 style="font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.15;letter-spacing:-0.03em;color:#fff">A governed service desk, ready for your first incident.</h1>
+        <div class="auth-feature-list">
+          <div class="auth-feature"><span class="fc-icon" style="background:rgba(37,99,235,0.18);color:#93c5fd">1</span><div><strong>Register</strong><span>Create the tenant and organisation admin account.</span></div></div>
+          <div class="auth-feature"><span class="fc-icon" style="background:rgba(5,150,105,0.18);color:#6ee7b7">2</span><div><strong>Platform review</strong><span>A platform admin approves the workspace.</span></div></div>
+          <div class="auth-feature"><span class="fc-icon" style="background:rgba(124,58,237,0.2);color:#c4b5fd">3</span><div><strong>Configure & operate</strong><span>Invite people, set SLAs and open the queue.</span></div></div>
+        </div>
+      </div>
+      <div class="auth-aside-footer">14-day trial · no card required · demo data mode available</div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-panel wide">
+        <h1 class="auth-title">Create your workspace</h1>
+        <p class="auth-subtitle">You will be the organisation admin. Platform approval unlocks the workspace.</p>
+        <div id="auth-alert"></div>
+        <form class="auth-form" id="register-form" novalidate>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label class="field-label" for="organisationName">Organisation name</label>
+              <input class="input" id="organisationName" name="organisationName" placeholder="Acme Technologies" required>
+              <p class="field-hint">The tenant name your people will see.</p>
+              <p class="field-error"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fullName">Your full name</label>
+              <input class="input" id="fullName" name="fullName" autocomplete="name" placeholder="Alex Morgan" required>
+              <p class="field-error"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="email">Work email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+              <p class="field-error"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="password">Password</label>
+              <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters" required>
+              <p class="field-hint">Use 10+ characters with letters and numbers.</p>
+              <p class="field-error"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="timezone">Timezone</label>
+              <select class="select" id="timezone" name="timezone">
+                <option value="Europe/London">Europe/London (GMT/BST)</option>
+                <option value="Europe/Berlin">Europe/Berlin</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Chicago">America/Chicago</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="Asia/Singapore">Asia/Singapore</option>
+                <option value="Asia/Tokyo">Asia/Tokyo</option>
+                <option value="Australia/Sydney">Australia/Sydney</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label class="field-label" for="industry">Industry <span class="text-subtle">(optional)</span></label>
+              <input class="input" id="industry" name="industry" placeholder="Financial services, healthcare, manufacturing…">
+            </div>
+          </div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" name="terms" id="terms" required> <span>I understand this workspace requires platform approval before changes can be saved.</span></label>
+          <p class="field-error" id="terms-error"></p>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="submit">Create workspace</button>
+        </form>
+        <p class="auth-links">Already have an account? <a href="login.html">Sign in</a></p>
+      </div>
+    </main>
+  </div>
+  <script src="js/config/runtime-config.js"></script>
+  <script type="module" src="js/pages/register.js"></script>
+</body>
+</html>

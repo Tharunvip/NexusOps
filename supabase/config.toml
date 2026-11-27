@@ -1,0 +1,90 @@
+# =============================================================================
+# NexusOps - Supabase local development configuration
+# =============================================================================
+# This file is used by the Supabase CLI only. It is not read by the frontend.
+#
+#   supabase start
+#   supabase db reset          # applies migrations + seed.sql
+#   supabase functions serve   # local Edge Functions
+#
+# Never commit real project secrets here. Edge Function secrets are configured
+# with `supabase secrets set` (or Dashboard -> Edge Functions -> Secrets):
+#   APP_URL, APP_ORIGIN
+# SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are injected by
+# the Supabase runtime and must not be set manually.
+
+project_id = "nexusops"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# Supabase's current PostgreSQL major version. Use the value reported by
+# `supabase --version` / the hosted project if your CLI expects another one.
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:4173"
+additional_redirect_urls = [
+  "http://localhost:4173",
+  "http://127.0.0.1:4173",
+  "http://localhost:4173/reset-password.html",
+  "http://localhost:4173/login.html"
+]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = true
+# Local development: no outbound email. Set this to true if you want to test
+# the confirmation flow against Inbucket (http://localhost:54324).
+enable_confirmations = false
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+port = 54321
+
+[analytics]
+enabled = false
+
+# -----------------------------------------------------------------------------
+# Edge Functions
+# -----------------------------------------------------------------------------
+# All three functions verify the caller's JWT. `sla-sweep` additionally accepts
+# a scheduler presenting the service-role key (see docs/workflows.md).
+[functions.invite-user]
+verify_jwt = true
+
+[functions.admin-organisation]
+verify_jwt = true
+
+[functions.sla-sweep]
+verify_jwt = true

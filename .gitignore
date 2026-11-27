@@ -1,0 +1,31 @@
+# Local environment and secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Generated runtime configuration (may contain the Supabase publishable key)
+js/config/runtime-config.js
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Dependencies and tooling
+node_modules/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
