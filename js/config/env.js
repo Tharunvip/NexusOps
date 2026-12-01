@@ -1,3 +1,5 @@
+import { isPrivilegedSupabaseKey } from './key-utils.js';
+
 /**
  * Runtime configuration.
  *
@@ -49,7 +51,7 @@ export function configErrors() {
       errors.push('SUPABASE_URL does not look like a Supabase project URL (https://<project>.supabase.co).');
     }
     if (!CONFIG.supabaseAnonKey) errors.push('SUPABASE_ANON_KEY is missing. Use the publishable/anon key, never the service_role key.');
-    if (CONFIG.supabaseAnonKey.startsWith('sb_secret_')) errors.push('A secret key was supplied to the browser. Replace it with the publishable/anon key immediately.');
+    if (isPrivilegedSupabaseKey(CONFIG.supabaseAnonKey)) errors.push('A secret key was supplied to the browser. Replace it with the publishable/anon key immediately.');
   }
   return errors;
 }

@@ -18,6 +18,9 @@ node_modules/
 coverage/
 playwright-report/
 test-results/
+backend/target/
+backend/src/main/resources/static/
+web/.vite/
 
 # Editors / OS
 .vscode/*

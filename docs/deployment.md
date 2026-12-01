@@ -7,6 +7,7 @@ This is the production runbook for NexusOps. The demo runs with no cloud service
 ## 0. Prerequisites
 
 - Node.js 20 or newer (`node --version`).
+- Java 17 or newer (`java -version`) for the React/Spring Boot application. The checked-in Maven Wrapper provisions Maven 3.9.9.
 - A Supabase project (free tier is enough for staging).
 - The project reference, project URL and **publishable/anon** key.
 - The database password, used by the CLI for `db push`.
@@ -38,6 +39,35 @@ npm run seed:demo
 ```
 
 The dev server binds to `127.0.0.1` by default. Use `$env:HOST="0.0.0.0"` only when you intentionally want LAN access.
+
+## 1a. React and Spring Boot development
+
+The React development server proxies `/api` to the Spring Boot service. Create `.env.local` as described in section 6 and apply the database migrations before using authenticated features.
+
+Start the API from the repository root in one PowerShell terminal:
+
+```powershell
+.\backend\mvnw.cmd -f .\backend\pom.xml spring-boot:run
+```
+
+In another terminal:
+
+```powershell
+npm --prefix web install
+npm run dev:react
+```
+
+Open <http://127.0.0.1:5173/>. Spring loads `.env.local` when launched from the repository root. The React app obtains its public Supabase config from `/api/config`; all data calls go through `/api/rpc` and carry the current user's bearer token. The legacy full module demo is available separately by running `npm run dev` and opening <http://127.0.0.1:4173/app.html>.
+
+Build the static React bundle into Spring Boot resources, then package the executable JAR:
+
+```powershell
+npm run build:react
+.\backend\mvnw.cmd -f .\backend\pom.xml package
+java -jar backend\target\nexusops-api-1.0.0.jar
+```
+
+Set `CORS_ALLOWED_ORIGINS` to the exact production origin when the React frontend and API are hosted on different origins. When Spring Boot serves both the API and React bundle from one origin, no cross-origin access is needed.
 
 ## 2. Create and configure the Supabase project
 
@@ -114,6 +144,8 @@ In **Authentication -> URL Configuration**:
 - **Redirect URLs** (add every environment):
   - `http://127.0.0.1:4173/**`
   - `http://localhost:4173/**`
+  - `http://127.0.0.1:5173/**`
+  - `http://localhost:5173/**`
   - `https://your-app.example.com/**`
   - `https://your-app.example.com/login.html`
   - `https://your-app.example.com/reset-password.html`
@@ -209,11 +241,32 @@ Then generate the browser configuration:
 npm run config
 ```
 
-This writes `js/config/runtime-config.js`. The generator refuses keys that look like `sb_secret_...` or are longer than 500 characters, and refuses `NEXUSOPS_MODE=supabase` without a URL and key.
+This writes `js/config/runtime-config.js` for the compatibility app. The generator refuses secret keys, legacy service-role JWTs and malformed JWT-shaped keys, as well as `NEXUSOPS_MODE=supabase` without a URL and key. Spring Boot reads the same URL and publishable/anon key from `.env.local` and serves them to React through `/api/config`.
 
-Never place `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, `runtime-config.js`, a static host environment variable or any browser file. The service key belongs only in Edge Function secrets and a local shell used by operational scripts.
+Never place `SUPABASE_SERVICE_ROLE_KEY` in `runtime-config.js`, any browser file or the Spring Boot application configuration. The Spring gateway intentionally uses only the publishable/anon key plus each user's Supabase access token. The service key belongs only in Edge Function secrets and a local shell used by operational scripts.
 
-## 7. Deploy the static site
+## 7. Deploy the React and Spring Boot application
+
+Build the React bundle and package the Spring Boot JAR:
+
+```powershell
+npm --prefix web install
+npm run build:react
+.\backend\mvnw.cmd -f .\backend\pom.xml package
+```
+
+Deploy `backend\target\nexusops-api-1.0.0.jar` to a Java 17+ runtime and start it with:
+
+```powershell
+$env:SUPABASE_URL = "https://<project-ref>.supabase.co"
+$env:SUPABASE_ANON_KEY = "<publishable-or-anon-key>"
+$env:CORS_ALLOWED_ORIGINS = "https://your-app.example.com"
+java -jar backend\target\nexusops-api-1.0.0.jar
+```
+
+Put the app behind an HTTPS reverse proxy/load balancer with HSTS. Keep all service-role, database and SMTP credentials out of this API process. The JAR serves the React static bundle and `/api/**` from the same origin.
+
+## 8. Deploy the compatibility static site
 
 Upload only the runtime files:
 
@@ -253,7 +306,7 @@ Recommended host settings:
 
 If the site is under a sub-path, set `NEXUSOPS_BASE_PATH` before `npm run config` and ensure the host serves the files at that path.
 
-## 8. First workspace and platform administrator
+## 9. First workspace and platform administrator
 
 1. Open the deployed site and register an organisation.
 2. Confirm the email if confirmation is enabled, then sign in.
@@ -276,7 +329,7 @@ Revoke with `--revoke`. The script validates the URL, rejects a publishable key,
 
 The first platform administrator can then approve/reject tenants, manage subscriptions, grant time-limited support access and run the SLA sweep from the UI.
 
-## 9. Scheduler for SLA sweep
+## 10. Scheduler for SLA sweep
 
 Choose one scheduler.
 
@@ -328,7 +381,7 @@ from cron.job_run_details order by start_time desc limit 10;
 
 `net.http_post` is asynchronous; the HTTP result appears in `net._http_response`, not in the cron return value. A failure to run the sweep delays warnings and breach timestamps, but does not corrupt data; the next run reconciles.
 
-## 10. Verification checklist
+## 11. Verification checklist
 
 Run these before calling the deployment production-ready.
 
@@ -413,7 +466,7 @@ Run these before calling the deployment production-ready.
 - [ ] Repository files (`.env.local`, `supabase/`, `tests/`, `scripts/`) return 404 from the site.
 - [ ] Backups are enabled and a restore drill has been completed (`docs/backup.md`).
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 ### The app still runs in demo mode
 
@@ -482,14 +535,14 @@ Only one **active** policy per priority is allowed. Deactivate the existing poli
 
 Do not rerun blindly. Read the error, fix the cause, and apply a targeted corrective migration. On a disposable project, reset and reapply from `0001`. Never drop production tables to "fix" a migration without a verified backup.
 
-## 12. Rollback and change management
+## 13. Rollback and change management
 
 - Static frontend: keep the previous deployment artifact and repoint the host; configuration is generated per environment, so roll back the generated `runtime-config.js` together with the JS.
 - Edge Functions: redeploy the previous version or disable the function. The frontend surfaces the error rather than silently degrading.
 - Database: migrations are additive. Prefer a forward corrective migration. For a failed release, restore from the pre-release backup into a new project, verify, then switch traffic.
 - Never roll back by deleting an applied migration file; the migration history will disagree with the schema.
 
-## 13. Production readiness gaps
+## 14. Production readiness gaps
 
 These are deliberate, documented gaps for this build:
 

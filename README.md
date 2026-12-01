@@ -2,16 +2,19 @@
 
 NexusOps is a multi-tenant enterprise operations and incident intelligence platform. It combines IT service management, service requests and approvals, SLA tracking, asset and knowledge management, analytics, governance, subscription administration and explicit platform support access in one workspace.
 
-The application is built with HTML5, CSS3 and vanilla JavaScript ES modules. Supabase provides authentication, PostgreSQL with row-level security, RPCs, private storage, realtime and Edge Functions.
+The application has a React frontend, a Java 17 Spring Boot API gateway, and a Supabase backend. Supabase remains authoritative for authentication, PostgreSQL row-level security, RPCs, private storage, realtime and Edge Functions. The original HTML/CSS/vanilla JavaScript application remains available as a compatibility demo while the React screens are brought to feature parity.
 
 ## Status
 
-The browser demo is complete and was exercised end to end in a real Chromium session. The Supabase implementation - migrations, RLS, RPCs, storage policies and Edge Functions - is complete in source but has **not** been executed against a live Supabase project from this machine, because Docker, the Supabase CLI and project credentials were unavailable. Apply it to a disposable project and run the verification checklist in [docs/deployment.md](docs/deployment.md) before treating it as production-ready.
+The browser demo was exercised end to end. The Supabase migrations, RLS, RPCs, storage policies and Edge Functions have **not** been executed against a live Supabase project from this machine. React/Spring Boot integration has been built and locally smoke-tested without project credentials, but live authentication, data access, storage and complete screen parity remain unverified. Apply the database changes to a disposable project and complete the checklist in [docs/deployment.md](docs/deployment.md) before production use.
 
 | Area | Status |
 | --- | --- |
-| Demo backend and all 15 module screens | Working, browser-tested |
-| Unit and HTTP smoke tests | 33/33 unit, 23/23 HTTP |
+| Original demo backend and all 15 module screens | Working, browser-tested |
+| React workspace | Route coverage for all product areas; core screens, team rosters and SLA calendar management implemented |
+| Spring Boot RPC gateway | Implemented; forwards user JWTs to Supabase with the publishable key |
+| Unit and HTTP smoke tests | 36/36 unit, 23/23 legacy HTTP |
+| Spring Boot tests | 14/14 gateway, validation, key-safety and header tests |
 | Authenticated route smoke test | 34/34 across admin, employee and platform roles |
 | Admin and platform mutation flows | Browser-tested (10/10 and 8/8 checks) |
 | Workflow rule configuration | Working; automatic rule execution engine is not implemented |
@@ -51,6 +54,36 @@ Object.keys(localStorage).filter((key) => key.startsWith('nexusops.')).forEach((
 location.reload();
 ```
 
+## Run the React + Spring Boot application
+
+Requirements: Node.js 20+, Java 17+, and a Supabase project. The checked-in Maven Wrapper downloads Maven 3.9.9 on first use.
+
+1. Copy `.env.example` to `.env.local` and set `SUPABASE_URL` plus the **publishable/anon** key.
+2. Apply the ordered SQL migrations and deploy the Supabase Edge Functions (see [docs/deployment.md](docs/deployment.md)).
+3. In one terminal, start the API from the repository root:
+
+   ```powershell
+   .\backend\mvnw.cmd -f .\backend\pom.xml spring-boot:run
+   ```
+
+4. In another terminal, install and start the React app:
+
+   ```powershell
+   npm --prefix web install
+   npm run dev:react
+   ```
+
+Open <http://127.0.0.1:5173/>. Vite proxies `/api` requests to Spring Boot on port 8080. The API reads `.env.local` when started from the repository root; the React client loads only the public Supabase URL and publishable key from `/api/config`.
+
+To build the React app into Spring Boot's static resources and package the server:
+
+```powershell
+npm run build:react
+.\backend\mvnw.cmd -f .\backend\pom.xml package
+```
+
+The generated site is served by Spring Boot at `/`. Never configure the Supabase `service_role` key in this application; database access must use the caller's Supabase access token and RLS.
+
 Other commands:
 
 ```powershell
@@ -58,6 +91,8 @@ npm test             # unit tests: SLA, transitions, validation, demo security
 npm run test:e2e     # HTTP smoke test against a temporary server
 npm run seed:demo    # verify the deterministic demo dataset and accounts
 npm run config       # write js/config/runtime-config.js from .env.local
+npm run build:react  # build the React UI for Spring Boot
+.\backend\mvnw.cmd -f .\backend\pom.xml test  # Java API tests
 ```
 
 ## Connecting a Supabase project
@@ -93,7 +128,8 @@ Never put the `service_role` key in `.env.local`, `js/config/runtime-config.js` 
 ## Project layout
 
 ```text
-app.html                     authenticated application shell
+web/index.html                React application entry point
+app.html                     legacy authenticated application shell
 index.html                   public landing page
 login.html, register.html    authentication pages
 forgot-password.html         password reset request
@@ -110,6 +146,8 @@ js/components/               UI primitives, icons, charts
 js/layouts/                  application shell and navigation
 js/lib/                      router, store, formatters, SLA engine, validation
 
+web/                         React/Vite application and route screens
+backend/                     Java 17 Spring Boot API gateway and Maven Wrapper
 supabase/migrations/         ordered PostgreSQL migrations 0001-0015
 supabase/functions/          Edge Functions and shared server helpers
 supabase/seed.sql            intentionally data-free seed file
@@ -130,7 +168,7 @@ docs/                        architecture, database, security, workflows, deploy
 
 ## Design constraints
 
-- No React, Angular, Vue, Next.js, TypeScript, Firebase or MySQL.
+- Supabase Auth and Postgres RLS/RPCs remain authoritative; Spring Boot only forwards authenticated RPC requests and never uses a service-role key.
 - The browser never supplies an organisation id, user id or role that the database trusts.
 - Direct table writes are revoked. Every mutation goes through a `SECURITY DEFINER` RPC or an Edge Function.
 - Tenant reads are constrained by RLS; internal notes require an internal-note permission.

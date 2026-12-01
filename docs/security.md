@@ -3,13 +3,18 @@
 ## Trust boundaries
 
 ```text
-Browser (untrusted)
-  static HTML/CSS/JS
+React browser (untrusted)
+  Supabase Auth session
   publishable/anon key
   user JWT
         |
-        |  RLS-protected SELECT
-        |  api_call(action, payload)
+        |  /api/rpc(action, payload, bearer JWT)
+        v
+Spring Boot gateway (untrusted relay)
+  public anon key only
+  forwards user JWT to PostgREST
+        |
+        |  RLS-protected api_call(action, payload)
         |  Edge Function POST with bearer JWT
         v
 PostgreSQL (trusted)
@@ -23,6 +28,8 @@ service_role operations (Edge Functions only)
 ```
 
 The browser is treated as hostile. It can modify JavaScript, replay requests, tamper with localStorage, change route hashes and call the Supabase REST endpoint directly. Nothing in a request body is treated as authority.
+
+The Spring Boot API is also treated as an untrusted relay: it never has a database password or service-role key and forwards the user's JWT with the public Supabase key. PostgREST validates the JWT and Postgres re-checks tenant scope and permissions. `/api/config` exposes only the project URL and publishable/anon key; secret-key formats and legacy JWTs with a `service_role` claim are withheld.
 
 ## Authentication
 

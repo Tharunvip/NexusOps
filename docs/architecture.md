@@ -2,59 +2,49 @@
 
 ## Shape of the application
 
-NexusOps is a static, hash-routed single-page application. There is no build step and no server-side rendering. The same files can be served by the included Node development server, a CDN, object storage or any static host.
+NexusOps now has a React SPA built with Vite and served by Spring Boot. The original HTML/CSS/vanilla JavaScript application remains available at `/app.html` as a compatibility demo. Both clients use the same Supabase Auth and Postgres RPC contract.
 
 ```text
-Public pages
-  index.html / login.html / register.html / forgot-password.html / reset-password.html
+React application (web/)
+  HashRouter                   React routes and workspace shell
+  React pages                  service desk, administration and platform
+  Supabase JS                  authentication and session management
+       |
+       | POST /api/rpc + Supabase user access token
+       v
+Spring Boot API (backend/)
+  /api/config                  publishable Supabase URL/key only
+  /api/rpc                     forwards user JWT and anon key
+       |
+       | PostgREST RPC
+       v
+Supabase
+  PostgreSQL RLS + api_call    authorization and application data
+  Edge Functions               Auth admin and service-role operations
+  Storage / Realtime            private files and change events
 
-Authenticated shell
-  app.html
-    js/app.js                  boot, route table, auth guard, shell mount
-    js/layouts/shell.js        navigation, workspace switcher, notifications
-    js/services/session.js     bootstrap and session state
-    js/components/ui.js        modal, toast, tables, empty and error states
-    js/features/*              one module per screen or sub-screen
-
-Data boundary
-  js/services/api.js           UI-facing facade only
-  js/data/backend.js           selects demo or Supabase adapter
-  js/data/demo-*.js            localStorage demo implementation
-  js/data/supabase-backend.js  RPC / Auth / Storage / Edge Function adapter
-
-Trusted boundary
-  PostgreSQL RLS              read-only browser access
-  public.api_call             all browser mutations, SECURITY DEFINER
-  public.service_*            service-role operations used by Edge Functions
-  Edge Functions              Auth admin, platform lifecycle, SLA sweep
+Compatibility application
+  app.html -> js/app.js -> demo or existing Supabase adapter
 ```
 
-UI modules never import a concrete backend. Every screen calls the `api` facade, so the demo and Supabase implementations stay interchangeable.
+React screens call `web/src/api.js`; it sends requests to Spring Boot and includes the current Supabase access token. The compatibility app still uses `js/services/api.js` and its demo/Supabase adapters.
 
 ## Routing and guards
 
-`js/app.js` owns the route table. Routes are hash-based (`app.html#/tickets`) so static hosting needs no rewrite rules. Each route declares:
+React uses hash-based routes (`/#/tickets`), so static hosting needs no rewrite rules. The compatibility client keeps its route table in `js/app.js` (`app.html#/tickets`). Routes declare:
 
 - `path`, including parameters such as `/tickets/:id`;
 - the render function;
 - a title;
 - optionally a permission or role guard.
 
-Startup order:
+React startup loads `/api/config`, initializes Supabase Auth, checks the saved session and fetches `bootstrap`. Unauthenticated users are sent to the React sign-in page; users without a workspace receive an explicit blocked-workspace state. Postgres RPCs remain authoritative even when the UI hides restricted routes or actions.
 
-1. Load runtime configuration.
-2. Initialise the selected backend.
-3. Fetch the bootstrap payload (`getBootstrap`).
-4. If unauthenticated, redirect to `login.html`.
-5. If authenticated but without a workspace, render the blocked-workspace screen.
-6. Mount the shell and render the current route.
-7. Re-check permissions on every route and show `/forbidden` rather than a broken screen.
-
-The shell refreshes workspace context and notifications when the window regains focus. Supabase Realtime emits a lightweight refresh event for notifications, tickets and comments; the current route is re-rendered rather than patched in place.
+The compatibility shell refreshes workspace context and notifications when the window regains focus. Supabase Realtime emits a lightweight refresh event for notifications, tickets and comments in that app.
 
 ## Backend contract
 
-The facade in `js/services/api.js` is the only data API visible to screens. It covers:
+The React API client in `web/src/api.js` is the data boundary for the new UI; the legacy facade in `js/services/api.js` remains for the compatibility app. Together they cover:
 
 - authentication, bootstrap, workspace switching and profile updates;
 - tickets, comments, attachments, assignments, transitions and exports;
@@ -66,21 +56,24 @@ The facade in `js/services/api.js` is the only data API visible to screens. It c
 - organisation profile and workflow rules;
 - platform tenants, subscriptions, grants, audit and health.
 
-Both adapters implement the same method names and result shapes. Errors use the same `AppError` shape with `code`, `message` and HTTP-like `status`. Screens render `errorState(error)` and never parse backend-specific errors.
+Errors are returned with a user-facing message and status. Supabase remains responsible for authorization and tenant scope.
 
-### Supabase path
+### React / Spring Boot Supabase path
 
-Every adapter method maps to one of three transports:
+The React client uses Supabase JS directly for Auth and sends application RPC requests through Spring Boot:
 
-1. `supabase.rpc('api_call', { action, payload })` for normal application work.
-2. An Edge Function for operations that need the Auth admin API or service-role credentials.
-3. Supabase Storage for private attachment upload and signed download URLs.
+1. Supabase Auth issues the browser session and access token.
+2. `POST /api/rpc` forwards `{ action, payload }` to `public.api_call` using the user's bearer token and the public anon/publishable key. The only unauthenticated exception is registration preflight, which uses only the publishable key (or the anon JWT for legacy projects) and is checked by the database.
+3. PostgREST validates the JWT and invokes the database dispatcher; tenant context, RLS and permissions are resolved in Postgres.
+4. Operations that require the Auth admin API use an Edge Function. Private storage remains governed by Supabase Storage policies.
+
+Spring Boot does not use a service-role key, perform privileged database writes, or trust client-supplied tenant/user/role fields. It requires a bearer token for application RPCs and relays it; Supabase is responsible for token validation and authorization. `/api/config` returns only the Supabase project URL and publishable/anon key, and hides service-role-shaped values.
 
 `api_call` is a `SECURITY INVOKER` dispatcher. It checks that a JWT is present, then calls a `SECURITY DEFINER` function for the requested action. The active organisation is read from `workspace_contexts`, not from the payload. The active role is read from `user_roles`, not from a client claim.
 
-### Demo path
+### Compatibility demo path
 
-The demo adapter is a complete in-browser implementation with the same permission and workflow rules. It persists to `localStorage` under versioned keys. It exists so the product can be run and reviewed without cloud credentials; it is not a fallback for production. The UI labels demo mode explicitly.
+The demo adapter is a complete in-browser implementation with the same permission and workflow rules. It persists to `localStorage` under versioned keys. It exists so the product can be run and reviewed without cloud credentials; it is not a fallback for production. Run it with `npm run dev`; its UI labels demo mode explicitly.
 
 ## Multi-tenancy
 
@@ -144,13 +137,14 @@ The application is responsive from mobile widths to large desktop layouts. Navig
 
 ## Security headers and hosting
 
-`scripts/dev-server.mjs` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, a restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy`. It serves only HTML entry points and the `js/`, `css/` and `assets/` trees; repository files such as `.env.example`, `package.json`, tests and migrations return 404.
+`scripts/dev-server.mjs` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, a restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy` for the compatibility app. Spring Boot serves the compiled React resources from its classpath. Configure production CORS with only the application origin and use HTTPS.
 
-Production hosting should add HTTPS, HSTS and a Content-Security-Policy appropriate to the chosen domain. The app uses inline `style` attributes in places, so a CSP needs to allow inline styles or those attributes must be migrated first.
+Production hosting should add HTTPS, HSTS and a Content-Security-Policy appropriate to the chosen domain. The compatibility app uses inline `style` attributes in places, so a CSP needs to allow inline styles or those attributes must be migrated first.
 
 ## Intentional trade-offs
 
-- Hash routing was chosen over history routing so the app works on any static host without server rewrites.
-- Supabase JS is vendored as an ES module because there is no bundler and the browser must load the same dependency in development and production.
+- Hash routing is used by both clients so they work on static hosting without server rewrites.
+- The compatibility app vendors Supabase JS; the React application bundles its Supabase client dependency with Vite.
 - The demo backend duplicates business rules rather than calling PostgreSQL. This keeps the demo honest and offline-capable, at the cost of maintaining two implementations.
 - Read access uses RLS; write access is deliberately narrowed to RPCs. This sacrifices generic PostgREST writes for a much smaller and auditable attack surface.
+- Spring Boot is an RPC gateway, not a second source of business logic or a privileged database API.

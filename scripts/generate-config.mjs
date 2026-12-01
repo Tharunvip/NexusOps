@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPrivilegedSupabaseKey } from '../js/config/key-utils.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const envPath = resolve(root, '.env.local');
@@ -48,7 +49,7 @@ if (mode === 'supabase' && (!url || !anonKey)) {
   process.exit(1);
 }
 
-if (anonKey.startsWith('sb_secret_') || anonKey.length > 500) {
+if (anonKey && isPrivilegedSupabaseKey(anonKey)) {
   console.error('ERROR: The key supplied looks like a secret/service_role key. Refusing to write it into browser code.');
   process.exit(1);
 }
